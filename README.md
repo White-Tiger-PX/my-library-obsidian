@@ -4,18 +4,23 @@
 
 ![Издания на полках в режиме обложек](docs/screenshots/edition-covers.webp)
 
-- [Издания по сериям, видны корешки](docs/screenshots/edition-spines.webp)
-- [Произведения по авторам](docs/screenshots/works-by-author.webp) · [ещё один участок полок](docs/screenshots/works-by-author-more.webp)
+![Издания на полках в режиме корешков](docs/screenshots/edition-spines.webp)
+
+![Произведения по авторам](docs/screenshots/works-by-author.webp)
+
+![Продолжение листа произведений](docs/screenshots/works-by-author-more.webp)
 
 ## Установка
 
 Нужен Obsidian 1.5.0 или новее.
 
-1. Скачайте `knizhny-shkaf-1.0.zip` из [GitHub Releases](https://github.com/White-Tiger-PX/my-library-obsidian/releases).
+1. Скачайте [knizhny-shkaf-1.0.zip](downloads/knizhny-shkaf-1.0.zip?raw=1).
 2. Распакуйте папку `knizhny-shkaf` в `.obsidian/plugins/` своего хранилища. В папке плагина должны лежать `main.js`, `manifest.json`, `styles.css` и папка `textures`. При обновлении сохраните существующий `data.json` с полками и настройками.
 3. Включите **Мою библиотеку** в разделе **Сторонние плагины**. Нажмите значок библиотеки или вызовите команду **Открыть библиотеку**.
 
-Чтобы попробовать плагин с готовыми книгами, распакуйте [демонстрационное хранилище](https://github.com/White-Tiger-PX/my-library-obsidian/releases/download/1.0.0/Demo-Obsidian-1.0.zip) и откройте папку как отдельное хранилище. В нём уже расставлены издания и произведения. Заметки и исходные данные можно посмотреть в [демонстрационном репозитории](https://github.com/White-Tiger-PX/my-library-demo).
+## Готовый пример
+
+В [демонстрационном репозитории](https://github.com/White-Tiger-PX/my-library-demo) есть готовое хранилище с четырьмя изданиями и десятью произведениями. В примере уже заполнены оба листа и подключены обложки.
 
 ## Свои книги
 
