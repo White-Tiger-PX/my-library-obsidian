@@ -1,0 +1,10 @@
+{
+  "id": "knizhny-shkaf",
+  "name": "Моя библиотека",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Книжные полки и прогресс чтения из Markdown-заметок Obsidian.",
+  "author": "White-Tiger-PX",
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/White-Tiger-PX"
+}
