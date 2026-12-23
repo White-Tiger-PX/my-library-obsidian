@@ -8,7 +8,6 @@
 
 ![Произведения по авторам: всплывающая карточка книги (указатель добавлен для демонстрации)](docs/screenshots/works-by-author.webp)
 
-![Продолжение листа произведений](docs/screenshots/works-by-author-more.webp)
 
 ## Установка
 
