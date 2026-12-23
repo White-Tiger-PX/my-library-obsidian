@@ -6,7 +6,7 @@
 
 ![Издания на полках в режиме корешков](docs/screenshots/edition-spines.webp)
 
-![Произведения по авторам](docs/screenshots/works-by-author.webp)
+![Произведения по авторам: всплывающая карточка книги (указатель добавлен для демонстрации)](docs/screenshots/works-by-author.webp)
 
 ![Продолжение листа произведений](docs/screenshots/works-by-author-more.webp)
 
@@ -14,7 +14,7 @@
 
 Нужен Obsidian 1.5.0 или новее.
 
-1. Скачайте [knizhny-shkaf-1.0.zip](downloads/knizhny-shkaf-1.0.zip?raw=1).
+1. Скачайте [knizhny-shkaf-1.0.1.zip](downloads/knizhny-shkaf-1.0.1.zip?raw=1).
 2. Распакуйте папку `knizhny-shkaf` в `.obsidian/plugins/` своего хранилища. В папке плагина должны лежать `main.js`, `manifest.json`, `styles.css` и папка `textures`. При обновлении сохраните существующий `data.json` с полками и настройками.
 3. Включите **Мою библиотеку** в разделе **Сторонние плагины**. Нажмите значок библиотеки или вызовите команду **Открыть библиотеку**.
 

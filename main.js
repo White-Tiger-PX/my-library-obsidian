@@ -691,26 +691,23 @@ function automaticLayout(books, mode, rowWidth, presentation, sheet) {
 
 function previewPosition(rect, width, height, viewportWidth, viewportHeight) {
   const gap = 7;
-  const within = (value, max) => Math.max(gap, Math.min(value, max - gap));
-  const sides = [
-    {left: rect.left - width - gap, fits: rect.left - width >= gap * 2},
-    {left: rect.right + gap, fits: rect.right + width <= viewportWidth - gap * 2},
-  ];
-  const side = sides.find(option => option.fits);
-  if (side) {
-    return {
-      left: side.left,
-      top: within(rect.top, viewportHeight - height),
-      maxHeight: viewportHeight - gap * 2,
-    };
-  }
-  const above = rect.top - gap * 2;
+  if (viewportWidth < gap * 2 + 1 || viewportHeight < gap * 2 + 1) return null;
+  const maxHeight = viewportHeight - gap * 2;
+  const w = Math.min(width, viewportWidth - gap * 2);
+  const h = Math.min(height, maxHeight);
+  const clamp = (value, limit, size) => Math.max(gap, Math.min(value, limit - gap - size));
   const below = viewportHeight - rect.bottom - gap * 2;
-  const maxHeight = Math.max(above, below);
-  if (maxHeight < 65) return null;
+  const above = rect.top - gap * 2;
+  const left = rect.left - gap * 2;
+  const right = viewportWidth - rect.right - gap * 2;
+  if (below >= h) return {left: clamp(rect.left, viewportWidth, w), top: rect.bottom + gap, maxHeight};
+  if (above >= h) return {left: clamp(rect.left, viewportWidth, w), top: rect.top - gap - h, maxHeight};
+  if (right >= w) return {left: rect.right + gap, top: clamp(rect.top, viewportHeight, h), maxHeight};
+  if (left >= w) return {left: rect.left - gap - w, top: clamp(rect.top, viewportHeight, h), maxHeight};
+  // Stay completely inside even in a very small pane.
   return {
-    left: within(rect.left + (rect.width - width) / 2, viewportWidth - width),
-    top: above >= below ? rect.top - Math.min(height, maxHeight) - gap : rect.bottom + gap,
+    left: clamp(rect.left + (rect.width - w) / 2, viewportWidth, w),
+    top: clamp(above > below ? rect.top - gap - h : rect.bottom + gap, viewportHeight, h),
     maxHeight,
   };
 }
@@ -2169,6 +2166,8 @@ class Shelves extends ItemView {
   }
 
   drawShelf(shelf, parent, spot) {
+    // Hidden in browsing mode only; keep the saved shelf editable/restorable.
+    if (!this.editing && !shelf.books.some(key => this.library.has(key))) return;
     const panel = node(parent, "section", "ks-shelf");
     panel.dataset.shelf = shelf.id;
     const start = {x: shelf.x, y: shelf.y, width: shelf.width};
@@ -3099,17 +3098,62 @@ class Shelves extends ItemView {
       if (book.lastRead) node(progress, "small", "", "Последнее чтение · " + READING_DATE.format(book.lastRead));
     }
     action(this.preview, "Закладка", "Настроить закладку", () => this.showPalette(anchor, book), "ks-mark-button", "bookmark");
-    this.preview.style.maxHeight = "";
+    this.preview.style.visibility = "hidden";
     this.preview.hidden = false;
-    const position = previewPosition(anchor.getBoundingClientRect(), this.preview.offsetWidth,
-      this.preview.offsetHeight, this.win.innerWidth, this.win.innerHeight);
+    this.positionPreview();
+  }
+
+  positionPreview() {
+    if (this.preview.hidden || !this.previewAnchor?.isConnected) return;
+    const pane = this.root.getBoundingClientRect();
+    const scaleX = pane.width / this.root.clientWidth || 1;
+    const scaleY = pane.height / this.root.clientHeight || 1;
+    const viewport = this.win.visualViewport;
+    const screenLeft = viewport?.offsetLeft || 0;
+    const screenTop = viewport?.offsetTop || 0;
+    const screenRight = screenLeft + (viewport?.width || this.win.innerWidth);
+    const screenBottom = screenTop + (viewport?.height || this.win.innerHeight);
+    const originX = Math.max(0, (screenLeft - pane.left) / scaleX);
+    const originY = Math.max(0, (screenTop - pane.top) / scaleY);
+    const limitX = Math.min(this.root.clientWidth, (screenRight - pane.left) / scaleX);
+    const limitY = Math.min(this.root.clientHeight, (screenBottom - pane.top) / scaleY);
+    const viewportWidth = limitX - originX;
+    const viewportHeight = limitY - originY;
+    if (viewportWidth < 30 || viewportHeight < 30) {
+      this.hidePreview();
+      return;
+    }
+    const anchor = this.previewAnchor.getBoundingClientRect();
+    const rect = {
+      left: Math.max(0, (anchor.left - pane.left) / scaleX - originX),
+      right: Math.min(viewportWidth, (anchor.right - pane.left) / scaleX - originX),
+      top: Math.max(0, (anchor.top - pane.top) / scaleY - originY),
+      bottom: Math.min(viewportHeight, (anchor.bottom - pane.top) / scaleY - originY),
+    };
+    if (rect.left >= rect.right || rect.top >= rect.bottom) {
+      this.hidePreview();
+      return;
+    }
+    rect.width = rect.right - rect.left;
+    const preview = this.preview;
+    preview.style.width = Math.min(245, viewportWidth - 14) + "px";
+    preview.style.maxHeight = viewportHeight - 14 + "px";
+    preview.style.removeProperty("--ks-preview-image-height");
+    const image = preview.querySelector(".ks-preview-art img");
+    if (image) {
+      const currentHeight = image.getBoundingClientRect().height / scaleY;
+      const overflow = preview.scrollHeight + (preview.offsetHeight - preview.clientHeight) - (viewportHeight - 14);
+      if (overflow > 0) preview.style.setProperty("--ks-preview-image-height", Math.max(0, currentHeight - overflow - 2) + "px");
+    }
+    const position = previewPosition(rect, preview.offsetWidth, preview.offsetHeight,
+      viewportWidth, viewportHeight);
     if (!position) {
       this.hidePreview();
       return;
     }
-    this.preview.style.left = position.left + "px";
-    this.preview.style.top = position.top + "px";
-    this.preview.style.maxHeight = position.maxHeight + "px";
+    preview.style.left = (originX + position.left) + "px";
+    preview.style.top = (originY + position.top) + "px";
+    preview.style.visibility = "";
   }
 
   hidePreview() {

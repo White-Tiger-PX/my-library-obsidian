@@ -3,6 +3,7 @@
   overflow: hidden;
 }
 .ks-app {
+  position: relative;
   --ks-ground: #1c1918;
   --ks-panel: #252120;
   --ks-line: #ffffff14;
@@ -81,7 +82,16 @@
   overflow: auto;
   scrollbar-width: thin;
 }
-.ks-app button.ks-sheet-tab { flex: none; white-space: nowrap; }
+.ks-app .ks-sheet-tabs > button.ks-sheet-tab {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: max-content;
+  max-width: none;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.ks-sheets > .ks-button { flex: 0 0 auto; }
 .ks-app button.ks-sheet-tab[aria-current="page"],
 .ks-app .ks-book-tabs button[aria-pressed="true"] {
   color: #f5ddba;
@@ -396,7 +406,7 @@
 .ks-result-text small, .ks-no-results { color: var(--ks-muted); }
 
 .ks-preview {
-  position: fixed;
+  position: absolute;
   z-index: 110;
   display: grid;
   gap: 6px;
@@ -423,7 +433,7 @@
 .ks-preview img {
   display: block;
   width: 100%;
-  height: clamp(85px, 47vh, 325px);
+  height: min(clamp(85px, 47vh, 325px), var(--ks-preview-image-height, 325px));
   object-fit: contain;
   pointer-events: none;
 }
@@ -756,3 +766,6 @@ body:has(.ks-app .ks-preview:not([hidden])) > .tooltip { visibility: hidden; }
 }
 .ks-mobile .ks-splitter { display: none; }
 .ks-drawer-header { display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+
+.ks-preview { grid-template-columns: minmax(0, 1fr); align-content: start; overflow-wrap: anywhere; }
+.ks-app button.ks-preview-book { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
